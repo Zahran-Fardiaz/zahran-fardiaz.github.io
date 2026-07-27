@@ -4,7 +4,7 @@ import { Code2, Database, Cpu, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function BentoServices() {
   const [time, setTime] = useState(new Date());
-  
+
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(timer);
@@ -13,7 +13,7 @@ export default function BentoServices() {
   const formatTime = (date) => {
     return date.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
   };
-  
+
   const formatDate = (date) => {
     return date.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
   };
@@ -29,7 +29,7 @@ export default function BentoServices() {
         maxWidth: '1400px',
         margin: '0 auto',
       }}>
-        
+
         {/* Intro / Live Clock Card */}
         <div className="glass-panel bento-intro" style={{
           padding: '40px',
@@ -85,13 +85,13 @@ export default function BentoServices() {
             </p>
           </div>
           <div style={{ display: 'flex', gap: '8px', marginTop: '24px', flexWrap: 'wrap' }}>
-            {['Python', 'TensorFlow', 'PyTorch', 'Scikit-learn'].map(tech => (
-              <span key={tech} style={{ 
-                padding: '6px 12px', 
-                backgroundColor: 'rgba(255,255,255,0.05)', 
-                border: '1px solid var(--border-light)', 
-                borderRadius: '8px', 
-                fontSize: '12px' 
+            {['Python', 'TensorFlow', 'PyTorch', 'Scikit-learn', 'MLflow'].map(tech => (
+              <span key={tech} style={{
+                padding: '6px 12px',
+                backgroundColor: 'rgba(255,255,255,0.05)',
+                border: '1px solid var(--border-light)',
+                borderRadius: '8px',
+                fontSize: '12px'
               }}>
                 {tech}
               </span>
@@ -119,11 +119,11 @@ export default function BentoServices() {
               Translating raw, unstructured data into clear, actionable insights that drive business decisions.
             </p>
           </div>
-          
-          <div style={{ 
-            marginTop: '24px', 
-            background: '#111', 
-            padding: '16px', 
+
+          <div style={{
+            marginTop: '24px',
+            background: '#111',
+            padding: '16px',
             borderRadius: '12px',
             border: '1px solid var(--border-light)',
             fontFamily: 'monospace',
@@ -140,8 +140,8 @@ export default function BentoServices() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5 }}
               >
-                <span style={{ color: '#c678dd' }}>SELECT</span> insights<br/>
-                <span style={{ color: '#c678dd' }}>FROM</span> raw_data<br/>
+                <span style={{ color: '#c678dd' }}>SELECT</span> insights<br />
+                <span style={{ color: '#c678dd' }}>FROM</span> raw_data<br />
                 <span style={{ color: '#c678dd' }}>WHERE</span> impact &gt; <span style={{ color: '#d19a66' }}>0.99</span>;
               </motion.div>
               <motion.div
@@ -178,15 +178,15 @@ export default function BentoServices() {
               Bridging the gap between edge hardware and cloud analytics to build intelligent sensor networks.
             </p>
           </div>
-          
+
           <div style={{ display: 'flex', gap: '8px', marginTop: '24px', flexWrap: 'wrap' }}>
-            {['ESP32', 'Arduino', 'Sensors', 'FPGA', 'Raspberry Pi'].map(tech => (
-              <span key={tech} style={{ 
-                padding: '6px 12px', 
-                backgroundColor: 'rgba(255,255,255,0.05)', 
-                border: '1px solid var(--border-light)', 
-                borderRadius: '8px', 
-                fontSize: '12px' 
+            {['ESP32', 'Arduino', 'Sensors', 'FPGA', 'Raspberry Pi', 'System Architecture'].map(tech => (
+              <span key={tech} style={{
+                padding: '6px 12px',
+                backgroundColor: 'rgba(255,255,255,0.05)',
+                border: '1px solid var(--border-light)',
+                borderRadius: '8px',
+                fontSize: '12px'
               }}>
                 {tech}
               </span>
