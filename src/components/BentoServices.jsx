@@ -44,7 +44,7 @@ export default function BentoServices() {
               Data & ML Engineer experienced in building intelligent systems.
             </h3>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '32px' }}>
-              If you're looking to start a new web project, get in touch to discuss your requirements with me in more detail.
+              If you're looking to start a new data-driven project, get in touch to discuss your requirements with me in more detail.
             </p>
             <button style={{
               background: 'var(--text-primary)',

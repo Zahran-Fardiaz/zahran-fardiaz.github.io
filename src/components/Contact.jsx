@@ -15,7 +15,7 @@ export default function Contact() {
         textAlign: 'center'
       }}>
         <h2 style={{ fontSize: 'clamp(3rem, 8vw, 6rem)', marginBottom: '24px', letterSpacing: '-0.04em' }}>
-          Let's create something <span style={{ color: 'var(--accent-primary)', fontStyle: 'italic' }}>beautiful.</span>
+          Let's create something <span style={{ color: 'var(--accent-primary)', fontStyle: 'italic' }}>insightful.</span>
         </h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '20px', marginBottom: '40px', maxWidth: '600px', margin: '0 auto 60px' }}>
           I'm always open to discussing new ML, Data, and IoT opportunities.
