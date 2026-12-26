@@ -1,28 +1,40 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
+import { MotionConfig } from 'framer-motion';
 import Preloader from './components/Preloader';
+import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import FoldingStacks from './components/FoldingStacks';
 import StickyShowcase from './components/StickyShowcase';
+import Experience from './components/Experience';
 import BentoServices from './components/BentoServices';
 import GameOfLife from './components/GameOfLife';
 import Contact from './components/Contact';
 import './index.css';
 
 function App() {
-  const [loading, setLoading] = useState(true);
+  const [revealReady, setRevealReady] = useState(false);
+
+  const handlePreloaderComplete = useCallback(() => {
+    setRevealReady(true);
+  }, []);
 
   return (
-    <>
-      <Preloader onComplete={() => setLoading(false)} />
-      {!loading && (
-        <main>
-          <Hero />
+    <MotionConfig reducedMotion="user">
+      <div className="grain-overlay" aria-hidden="true" />
+      <Preloader onComplete={handlePreloaderComplete} />
+      <Navbar />
+      <main>
+        <Hero revealReady={revealReady} />
+        <div id="work" style={{ position: 'relative', zIndex: 2 }}>
+          <FoldingStacks />
           <StickyShowcase />
-          <BentoServices />
-          <GameOfLife />
-          <Contact />
-        </main>
-      )}
-    </>
+        </div>
+        <Experience />
+        <BentoServices />
+        <GameOfLife />
+        <Contact />
+      </main>
+    </MotionConfig>
   );
 }
 
