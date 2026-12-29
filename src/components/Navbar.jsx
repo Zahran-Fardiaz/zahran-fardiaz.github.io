@@ -41,7 +41,11 @@ function RollText({ children, className = '' }) {
   );
 }
 
-export default function Navbar() {
+export default function Navbar({
+  route = { view: 'home' },
+  onNavigate,
+  onNavigateSection,
+}) {
   const [activeSection, setActiveSection] = useState('hero');
   const [isOverHero, setIsOverHero] = useState(true);
   const [toneOverride, setToneOverride] = useState('auto');
@@ -53,6 +57,7 @@ export default function Navbar() {
   const [workExpanded, setWorkExpanded] = useState(false);
 
   const shellRef = useRef(null);
+  const isHome = route.view === 'home';
 
   const rawScrollProgress = useMotionValue(0);
   const smoothProgress = useSpring(rawScrollProgress, {
@@ -69,7 +74,7 @@ export default function Navbar() {
   useEffect(() => {
     const handleScroll = () => {
       const heroThreshold = window.innerHeight * 0.78;
-      setIsOverHero(window.scrollY < heroThreshold);
+      setIsOverHero(isHome && window.scrollY < heroThreshold);
       setIsMobile(window.innerWidth <= 720);
 
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
@@ -81,7 +86,9 @@ export default function Navbar() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
 
-    const sectionEls = SECTIONS.map((s) => document.getElementById(s.id)).filter(Boolean);
+    const sectionEls = isHome
+      ? SECTIONS.map((s) => document.getElementById(s.id)).filter(Boolean)
+      : [];
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -112,7 +119,7 @@ export default function Navbar() {
       window.removeEventListener('portfolio:header-tone', handleToneOverride);
       observer.disconnect();
     };
-  }, [rawScrollProgress]);
+  }, [rawScrollProgress, isHome, route.discipline, route.slug]);
 
   const closeMenu = () => {
     setMenuOpen(false);
@@ -144,6 +151,10 @@ export default function Navbar() {
   const scrollToSection = (e, id) => {
     if (e) e.preventDefault();
     closeMenu();
+    if (!isHome && onNavigateSection) {
+      onNavigateSection(id);
+      return;
+    }
     const target = document.getElementById(id);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -151,10 +162,14 @@ export default function Navbar() {
   };
 
   const selectWorkCategory = (categoryId) => {
+    closeMenu();
+    if (onNavigate) {
+      onNavigate(`/projects/${categoryId}`);
+      return;
+    }
     window.dispatchEvent(
       new CustomEvent('portfolio:select-work-category', { detail: categoryId })
     );
-    closeMenu();
     const target =
       document.getElementById(`stack-${categoryId}`) || document.getElementById('work');
     if (target) {
@@ -173,8 +188,16 @@ export default function Navbar() {
 
   const showSurface = menuOpen || isBodyMounted;
   const closedWidth = isMobile ? 212 : 228;
-  const activeLabel = SECTIONS.find((s) => s.id === activeSection)?.label || 'Home';
-  const toneClass = isOverHero || toneOverride === 'light' ? 'header-tone--light' : 'header-tone--dark';
+  const effectiveActiveSection = isHome ? activeSection : 'work';
+  const activeLabel = isHome
+    ? SECTIONS.find((s) => s.id === activeSection)?.label || 'Home'
+    : route.view === 'project-detail'
+      ? 'Case Study'
+      : 'Projects';
+  const toneClass =
+    (isHome && isOverHero) || toneOverride === 'light'
+      ? 'header-tone--light'
+      : 'header-tone--dark';
 
   return (
     <header className={`site-header ${toneClass}`}>
@@ -327,7 +350,7 @@ export default function Navbar() {
 
                   <ul className="morph-nav-list">
                     {SECTIONS.map((item) => {
-                      const isActive = activeSection === item.id;
+                      const isActive = effectiveActiveSection === item.id;
 
                       if (item.id === 'work') {
                         return (

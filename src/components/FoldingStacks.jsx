@@ -7,8 +7,9 @@ import {
   useSpring,
   useReducedMotion,
 } from 'framer-motion';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { LOGO_VIEWBOX, LOGO_PATH_MAIN, LOGO_PATH_CREST } from '../constants/logoPaths';
+import { Max3232SchematicVisual } from './EngineeringVisuals';
 
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1];
 const EASE_IN_OUT = [0.65, 0, 0.35, 1];
@@ -259,319 +260,7 @@ function MLCodePreview({ shouldReduceMotion }) {
 
 function StackVisualPlate({ stackId, shouldReduceMotion }) {
   if (stackId === 'engineering') {
-    const gndPoints = [
-      [45, 88],   // DIN2 (pin 10)
-      [22, 146],  // C76 (pin 2)
-      [78, 182],  // C79 (pin 2)
-      [220, 178], // U11 GND (pin 15)
-      [278, 178], // C77 (pin 2)
-      [276, 64],  // J4 pin 3
-    ];
-    const ncPoints = [
-      [102, 101], // ROUT2 (pin 9)
-      [215, 88],  // DOUT2 (pin 7)
-      [215, 101], // RIN2 (pin 8)
-    ];
-    const leftPins = [
-      { y: 56, name: 'DIN1', num: '11', dir: 'in', accent: true },
-      { y: 70, name: 'ROUT1', num: '12', dir: 'out', accent: false },
-      { y: 88, name: 'DIN2', num: '10', dir: 'in', accent: false },
-      { y: 101, name: 'ROUT2', num: '9', dir: 'out', accent: false },
-      { y: 119, name: 'C1+', num: '1' },
-      { y: 133, name: 'C1-', num: '3' },
-      { y: 148, name: 'V+', num: '2' },
-      { y: 163, name: 'VCC', num: '16', accent: true },
-    ];
-    const rightPins = [
-      { y: 56, name: 'DOUT1', num: '14', dir: 'out', accent: true },
-      { y: 70, name: 'RIN1', num: '13', dir: 'in', accent: false },
-      { y: 88, name: 'DOUT2', num: '7', dir: 'out', accent: false },
-      { y: 101, name: 'RIN2', num: '8', dir: 'in', accent: false },
-      { y: 119, name: 'C2+', num: '4' },
-      { y: 133, name: 'C2-', num: '5' },
-      { y: 148, name: 'V-', num: '6' },
-      { y: 163, name: 'GND', num: '15' },
-    ];
-    const j4Terminals = [
-      { cx: 241, pin: '1', accent: true },
-      { cx: 253, pin: '2', accent: false },
-      { cx: 265, pin: '3', accent: false },
-    ];
-
-    return (
-      <svg
-        viewBox="0 0 320 200"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className="folding-plate-svg"
-      >
-        <rect width="320" height="200" fill="#0d0e11" />
-        {/* Matte dark schematic substrate */}
-        <rect
-          x="10"
-          y="8"
-          width="300"
-          height="184"
-          rx="8"
-          fill="#121418"
-          stroke="rgba(245,244,240,0.16)"
-          strokeWidth="1.2"
-        />
-
-        {/* Subtle reference drafting grid */}
-        <g stroke="rgba(245,244,240,0.032)" strokeWidth="0.8">
-          <path d="M10 56H310M10 101H310M10 148H310" strokeDasharray="2 6" />
-          <path d="M83 8V192M158 8V192M245 8V192" strokeDasharray="2 6" />
-        </g>
-
-        {/* Static schematic nets */}
-        <g strokeLinecap="round" strokeLinejoin="round" fill="none">
-          {/* Primary TX active path (RS232_TX -> DIN1, DOUT1 -> J4.1) */}
-          <path d="M95 56H116" stroke="rgba(226,109,90,0.72)" strokeWidth="1.35" />
-          <path d="M200 56H241V38" stroke="rgba(226,109,90,0.72)" strokeWidth="1.35" />
-
-          {/* Primary RX active path (J4.2 -> RIN1, ROUT1 -> RS232_RX) */}
-          <path d="M253 38V70H200" stroke="rgba(245,244,240,0.52)" strokeWidth="1.25" />
-          <path d="M116 70H95" stroke="rgba(245,244,240,0.52)" strokeWidth="1.25" />
-
-          {/* +3V3_DIG rail -> VCC (pin 16) + C79 decoupling */}
-          <path d="M116 163H98V168H56V162" stroke="#E26D5A" strokeWidth="1.25" />
-          <path d="M50 162H62" stroke="#E26D5A" strokeWidth="1.4" />
-          <path d="M78 168V173M78 178V182" stroke="rgba(245,244,240,0.44)" strokeWidth="1.15" />
-
-          {/* DIN2 (pin 10) -> GND */}
-          <path d="M116 88H98V81H45V88" stroke="rgba(245,244,240,0.38)" strokeWidth="1.15" />
-
-          {/* No-connect stubs (pins 9, 7, 8) */}
-          <path d="M116 101H102M200 88H215M200 101H215" stroke="rgba(245,244,240,0.34)" strokeWidth="1.1" />
-
-          {/* Charge-pump cap C71 (C1+ pin 1 <-> C1- pin 3) */}
-          <path d="M116 119H86M80 119H64V133H116" stroke="rgba(245,244,240,0.44)" strokeWidth="1.15" />
-
-          {/* V+ cap C76 (V+ pin 2 -> C76 -> GND) */}
-          <path d="M116 148H38V136M38 130V117H22V146" stroke="rgba(245,244,240,0.44)" strokeWidth="1.15" />
-
-          {/* Charge-pump cap C72 (C2+ pin 4 <-> C2- pin 5) */}
-          <path d="M200 119H242M248 119H278V133H200" stroke="rgba(245,244,240,0.44)" strokeWidth="1.15" />
-
-          {/* V- cap C77 (V- pin 6 -> C77 -> GND) */}
-          <path d="M200 148H242M248 148H278V178" stroke="rgba(245,244,240,0.44)" strokeWidth="1.15" />
-
-          {/* U11 GND (pin 15) & J4 pin 3 -> GND */}
-          <path d="M200 163H220V178" stroke="rgba(245,244,240,0.38)" strokeWidth="1.15" />
-          <path d="M265 38V53H276V64" stroke="rgba(245,244,240,0.38)" strokeWidth="1.15" />
-        </g>
-
-        {/* Animated RS-232 TX & RX signal pulses */}
-        {!shouldReduceMotion && (
-          <g strokeLinecap="round" strokeLinejoin="round" fill="none">
-            {/* TX pulses: RS232_TX -> DIN1 & DOUT1 -> J4.1 */}
-            <path d="M95 56H116" stroke="#E26D5A" strokeWidth="1.8" className="schem-tx-pulse" />
-            <path d="M200 56H241V38" stroke="#E26D5A" strokeWidth="1.8" className="schem-tx-pulse" />
-            {/* RX pulses: J4.2 -> RIN1 & ROUT1 -> RS232_RX */}
-            <path d="M253 38V70H200" stroke="#f5f4f0" strokeWidth="1.5" className="schem-rx-pulse" />
-            <path d="M116 70H95" stroke="#f5f4f0" strokeWidth="1.5" className="schem-rx-pulse" />
-          </g>
-        )}
-
-        {/* +3V3_DIG junction dot */}
-        <circle cx="78" cy="168" r="1.9" fill="#E26D5A" />
-
-        {/* Capacitors (C71, C72, C77 horizontal; C76, C79 vertical — all 100nF 50V) */}
-        <g stroke="rgba(245,244,240,0.82)" strokeWidth="1.45" strokeLinecap="round">
-          {/* C71 */}
-          <line x1="80" y1="112" x2="80" y2="126" />
-          <line x1="86" y1="112" x2="86" y2="126" />
-          {/* C76 */}
-          <line x1="32" y1="130" x2="44" y2="130" />
-          <line x1="32" y1="136" x2="44" y2="136" />
-          {/* C79 */}
-          <line x1="72" y1="173" x2="84" y2="173" />
-          <line x1="72" y1="178" x2="84" y2="178" />
-          {/* C72 */}
-          <line x1="242" y1="112" x2="242" y2="126" />
-          <line x1="248" y1="112" x2="248" y2="126" />
-          {/* C77 */}
-          <line x1="242" y1="141" x2="242" y2="155" />
-          <line x1="248" y1="141" x2="248" y2="155" />
-        </g>
-
-        {/* GND earth symbols */}
-        {gndPoints.map(([gx, gy]) => (
-          <g
-            key={`gnd-${gx}-${gy}`}
-            stroke="rgba(245,244,240,0.46)"
-            strokeWidth="1.15"
-            strokeLinecap="round"
-          >
-            <line x1={gx - 5.5} y1={gy} x2={gx + 5.5} y2={gy} />
-            <line x1={gx - 3.4} y1={gy + 2.5} x2={gx + 3.4} y2={gy + 2.5} />
-            <line x1={gx - 1.4} y1={gy + 5} x2={gx + 1.4} y2={gy + 5} />
-          </g>
-        ))}
-
-        {/* No-connect X marks */}
-        {ncPoints.map(([nx, ny]) => (
-          <g
-            key={`nc-${nx}-${ny}`}
-            stroke="rgba(226,109,90,0.68)"
-            strokeWidth="1.1"
-            strokeLinecap="round"
-          >
-            <line x1={nx - 2.6} y1={ny - 2.6} x2={nx + 2.6} y2={ny + 2.6} />
-            <line x1={nx + 2.6} y1={ny - 2.6} x2={nx - 2.6} y2={ny + 2.6} />
-          </g>
-        ))}
-
-        {/* RS232_TX & RS232_RX port chevron flags */}
-        <path
-          d="M39 50.5H90L95 56L90 61.5H39L34 56Z"
-          fill="#1b1d22"
-          stroke="#E26D5A"
-          strokeWidth="1.05"
-        />
-        <path
-          d="M39 64.5H90L95 70L90 75.5H39L34 70Z"
-          fill="#1b1d22"
-          stroke="rgba(245,244,240,0.44)"
-          strokeWidth="1.05"
-        />
-
-        {/* J4 3-pin screw terminal block (691102710003) */}
-        <rect
-          x="231"
-          y="19"
-          width="44"
-          height="19"
-          rx="2.5"
-          fill="#1b1d22"
-          stroke="rgba(245,244,240,0.48)"
-          strokeWidth="1.15"
-        />
-        {j4Terminals.map(({ cx, pin, accent }) => (
-          <g key={`j4-${pin}`}>
-            <circle
-              cx={cx}
-              cy="28.5"
-              r="3.4"
-              fill="#121418"
-              stroke={accent ? '#E26D5A' : 'rgba(245,244,240,0.58)'}
-              strokeWidth="1.1"
-            />
-            <line
-              x1={cx - 2}
-              y1="26.5"
-              x2={cx + 2}
-              y2="30.5"
-              stroke={accent ? '#E26D5A' : 'rgba(245,244,240,0.48)'}
-              strokeWidth="0.9"
-            />
-          </g>
-        ))}
-
-        {/* U11 MAX3232EIDR IC package */}
-        <rect
-          x="116"
-          y="42"
-          width="84"
-          height="130"
-          rx="3"
-          fill="#1b1d22"
-          stroke="rgba(245,244,240,0.46)"
-          strokeWidth="1.2"
-        />
-        {/* Pin-1 orientation marker */}
-        <circle cx="123" cy="48" r="1.7" fill="#E26D5A" />
-
-        {/* Subtle directional pin chevrons on U11 */}
-        {leftPins.map((p) =>
-          p.dir ? (
-            <polygon
-              key={`ldir-${p.num}`}
-              points={
-                p.dir === 'in'
-                  ? `112,${p.y - 2} 116,${p.y} 112,${p.y + 2}`
-                  : `116,${p.y - 2} 112,${p.y} 116,${p.y + 2}`
-              }
-              fill={p.accent ? '#E26D5A' : 'rgba(245,244,240,0.55)'}
-            />
-          ) : null
-        )}
-        {rightPins.map((p) =>
-          p.dir ? (
-            <polygon
-              key={`rdir-${p.num}`}
-              points={
-                p.dir === 'out'
-                  ? `200,${p.y - 2} 204,${p.y} 200,${p.y + 2}`
-                  : `204,${p.y - 2} 200,${p.y} 204,${p.y + 2}`
-              }
-              fill={p.accent ? '#E26D5A' : 'rgba(245,244,240,0.55)'}
-            />
-          ) : null
-        )}
-
-        {/* Crisp monospace schematic labels */}
-        <g fontFamily="JetBrains Mono, monospace">
-          {/* Port labels */}
-          <text x="64.5" y="58.1" textAnchor="middle" fontSize="6" fill="#E26D5A" fontWeight="600">
-            RS232_TX
-          </text>
-          <text x="64.5" y="72.1" textAnchor="middle" fontSize="6" fill="rgba(245,244,240,0.88)" fontWeight="600">
-            RS232_RX
-          </text>
-          <text x="56" y="158.5" textAnchor="middle" fontSize="5.8" fill="#E26D5A" fontWeight="600">
-            +3V3
-          </text>
-
-          {/* IC & connector designators */}
-          <text x="116" y="37" fontSize="7.4" fill="rgba(245,244,240,0.82)" fontWeight="600">
-            U11
-          </text>
-          <text x="158" y="183" textAnchor="middle" fontSize="7" fill="rgba(245,244,240,0.68)" fontWeight="500">
-            MAX3232EIDR
-          </text>
-          <text x="231" y="15.5" fontSize="7.4" fill="rgba(245,244,240,0.82)" fontWeight="600">
-            J4
-          </text>
-
-          {/* Capacitor designators */}
-          <g fill="rgba(245,244,240,0.62)" fontSize="6.2">
-            <text x="83" y="108.5" textAnchor="middle">C71</text>
-            <text x="47" y="135.2">C76</text>
-            <text x="87" y="177.5">C79</text>
-            <text x="245" y="108.5" textAnchor="middle">C72</text>
-            <text x="245" y="164" textAnchor="middle">C77</text>
-          </g>
-
-          {/* Pin names inside U11 */}
-          {leftPins.map((p) => (
-            <text
-              key={`lp-${p.num}`}
-              x="121"
-              y={p.y + 2.1}
-              fontSize="6"
-              fill={p.accent ? '#E26D5A' : 'rgba(245,244,240,0.72)'}
-            >
-              {p.name}
-            </text>
-          ))}
-          {rightPins.map((p) => (
-            <text
-              key={`rp-${p.num}`}
-              x="195"
-              y={p.y + 2.1}
-              textAnchor="end"
-              fontSize="6"
-              fill={p.accent ? '#E26D5A' : 'rgba(245,244,240,0.72)'}
-            >
-              {p.name}
-            </text>
-          ))}
-        </g>
-      </svg>
-    );
+    return <Max3232SchematicVisual shouldReduceMotion={shouldReduceMotion} />;
   }
 
   if (stackId === 'ml-programming') {
@@ -609,7 +298,7 @@ function StackVisualPlate({ stackId, shouldReduceMotion }) {
   );
 }
 
-function FoldingRow({ stack, isExpanded, onToggle, shouldReduceMotion }) {
+function FoldingRow({ stack, isExpanded, onToggle, onOpenProjects, shouldReduceMotion }) {
   const rowRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
@@ -674,29 +363,46 @@ function FoldingRow({ stack, isExpanded, onToggle, shouldReduceMotion }) {
           className="folding-row-trigger"
           onClick={() => onToggle(stack.id)}
         >
-          <button
-            type="button"
-            className="folding-row-title-btn"
-            aria-expanded={isExpanded}
-            aria-controls={`stack-drawer-${stack.id}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggle(stack.id);
-            }}
-          >
-            <span className="folding-row-title">{stack.title}</span>
-            <span className="folding-row-toggle-hint">
-              <span>{isExpanded ? 'Hide highlights' : 'View highlights'}</span>
-              <motion.span
-                animate={{ rotate: isExpanded ? 180 : 0 }}
-                transition={{ duration: 0.28, ease: EASE_IN_OUT }}
-                style={{ display: 'inline-flex' }}
-                aria-hidden="true"
-              >
-                <ChevronDown size={14} strokeWidth={2.2} />
-              </motion.span>
-            </span>
-          </button>
+          <div className="folding-row-title-col">
+            <button
+              type="button"
+              className="folding-row-title-btn"
+              aria-expanded={isExpanded}
+              aria-controls={`stack-drawer-${stack.id}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggle(stack.id);
+              }}
+            >
+              <span className="folding-row-title">{stack.title}</span>
+              <span className="folding-row-toggle-hint">
+                <span>{isExpanded ? 'Hide highlights' : 'View highlights'}</span>
+                <motion.span
+                  animate={{ rotate: isExpanded ? 180 : 0 }}
+                  transition={{ duration: 0.28, ease: EASE_IN_OUT }}
+                  style={{ display: 'inline-flex' }}
+                  aria-hidden="true"
+                >
+                  <ChevronDown size={14} strokeWidth={2.2} />
+                </motion.span>
+              </span>
+            </button>
+
+            <a
+              href={`#/projects/${stack.id}`}
+              className="folding-projects-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onOpenProjects) {
+                  e.preventDefault();
+                  onOpenProjects(stack.id);
+                }
+              }}
+            >
+              <span>Projects</span>
+              <ArrowUpRight size={14} className="folding-projects-arrow" aria-hidden="true" />
+            </a>
+          </div>
 
           <ul className="folding-row-tags" aria-label={`${stack.title} focus areas`}>
             {stack.disciplines.map((tag) => (
@@ -760,7 +466,7 @@ function FoldingRow({ stack, isExpanded, onToggle, shouldReduceMotion }) {
   );
 }
 
-export default function FoldingStacks() {
+export default function FoldingStacks({ onOpenProjects }) {
   const [expandedId, setExpandedId] = useState(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -801,6 +507,7 @@ export default function FoldingStacks() {
               stack={stack}
               isExpanded={expandedId === stack.id}
               onToggle={handleToggle}
+              onOpenProjects={onOpenProjects}
               shouldReduceMotion={Boolean(shouldReduceMotion)}
             />
           ))}
