@@ -355,35 +355,55 @@ export default function Navbar() {
 
                             <AnimatePresence initial={false}>
                               {workExpanded && (
-                                <motion.ul
+                                <motion.div
                                   id="morph-work-submenu"
-                                  className="morph-sublist"
+                                  className="morph-sublist-wrap"
                                   initial={{ height: 0, opacity: 0 }}
-                                  animate={{ height: 'auto', opacity: 1 }}
-                                  exit={{ height: 0, opacity: 0 }}
-                                  transition={{ duration: 0.34, ease: EASE_IN_OUT }}
+                                  animate={{
+                                    height: 'auto',
+                                    opacity: 1,
+                                    transition: {
+                                      height: { duration: 0.36, ease: EASE_IN_OUT },
+                                      opacity: { duration: 0.24, delay: 0.06, ease: EASE_OUT_EXPO },
+                                    },
+                                  }}
+                                  exit={{
+                                    height: 0,
+                                    opacity: 0,
+                                    transition: {
+                                      height: { duration: 0.32, ease: EASE_IN_OUT },
+                                      opacity: { duration: 0.18, ease: EASE_IN_OUT },
+                                    },
+                                  }}
                                 >
-                                  {WORK_CATEGORIES.map((cat, idx) => (
-                                    <motion.li
-                                      key={cat.id}
-                                      initial={{ opacity: 0, x: -6 }}
-                                      animate={{ opacity: 1, x: 0 }}
-                                      transition={{
-                                        duration: 0.26,
-                                        delay: idx * 0.045,
-                                        ease: EASE_OUT_EXPO,
-                                      }}
-                                    >
-                                      <button
-                                        type="button"
-                                        className="morph-subitem"
-                                        onClick={() => selectWorkCategory(cat.id)}
-                                      >
-                                        <RollText>{cat.label}</RollText>
-                                      </button>
-                                    </motion.li>
-                                  ))}
-                                </motion.ul>
+                                  <div className="morph-sublist-pad">
+                                    <ul className="morph-sublist">
+                                      {WORK_CATEGORIES.map((cat, idx) => (
+                                        <motion.li
+                                          key={cat.id}
+                                          initial={{ opacity: 0, y: -4 }}
+                                          animate={{
+                                            opacity: 1,
+                                            y: 0,
+                                            transition: {
+                                              duration: 0.26,
+                                              delay: 0.04 + idx * 0.04,
+                                              ease: EASE_OUT_EXPO,
+                                            },
+                                          }}
+                                        >
+                                          <button
+                                            type="button"
+                                            className="morph-subitem"
+                                            onClick={() => selectWorkCategory(cat.id)}
+                                          >
+                                            <RollText>{cat.label}</RollText>
+                                          </button>
+                                        </motion.li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                </motion.div>
                               )}
                             </AnimatePresence>
                           </li>

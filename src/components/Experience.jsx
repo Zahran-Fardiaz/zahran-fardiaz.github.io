@@ -122,16 +122,39 @@ const EXPERIENCES = [
 
 const PRO_COUNT = EXPERIENCES.filter((e) => e.track === 'professional').length;
 const ORG_COUNT = EXPERIENCES.length - PRO_COUNT;
+const EDGE_HOLD = 0.085;
+
+// Map scroll progress [0, 1] -> card index [0, N-1] with flat dwell plateaus on
+// the first and last cards and a gentle deceleration pocket around every card.
+function progressToCardFloat(progress) {
+  const maxIdx = EXPERIENCES.length - 1;
+  if (progress <= EDGE_HOLD) return 0;
+  if (progress >= 1 - EDGE_HOLD) return maxIdx;
+
+  const normalized = (progress - EDGE_HOLD) / (1 - 2 * EDGE_HOLD);
+  const raw = normalized * maxIdx;
+  const base = Math.floor(raw);
+  const frac = raw - base;
+  const smooth = frac * frac * (3 - 2 * frac);
+  return Math.min(maxIdx, base + frac * 0.4 + smooth * 0.6);
+}
 
 function useHeaderToneSync(sectionRef, activeTrack) {
+  const lastDetailRef = useRef(null);
+
   useEffect(() => {
+    const dispatchIfChanged = (detail) => {
+      if (lastDetailRef.current === detail) return;
+      lastDetailRef.current = detail;
+      window.dispatchEvent(new CustomEvent('portfolio:header-tone', { detail }));
+    };
+
     const updateTone = () => {
       const el = sectionRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const inHeaderBand = rect.top <= 52 && rect.bottom > 76;
-      const detail = inHeaderBand && activeTrack === 'organization' ? 'light' : 'auto';
-      window.dispatchEvent(new CustomEvent('portfolio:header-tone', { detail }));
+      dispatchIfChanged(inHeaderBand && activeTrack === 'organization' ? 'light' : 'auto');
     };
 
     updateTone();
@@ -141,7 +164,7 @@ function useHeaderToneSync(sectionRef, activeTrack) {
     return () => {
       window.removeEventListener('scroll', updateTone);
       window.removeEventListener('resize', updateTone);
-      window.dispatchEvent(new CustomEvent('portfolio:header-tone', { detail: 'auto' }));
+      dispatchIfChanged('auto');
     };
   }, [sectionRef, activeTrack]);
 }
@@ -161,19 +184,26 @@ function DiagonalCard({
   const x = useTransform(activeFloat, (v) => (index - v) * spreadX);
   const y = useTransform(activeFloat, (v) => (index - v) * -spreadY);
   const scale = useTransform(activeFloat, (v) => {
-    const dist = Math.min(1, Math.abs(index - v));
-    return 1 - dist * 0.14;
+    const dist = Math.min(1.2, Math.abs(index - v));
+    return 1 - dist * 0.13;
   });
-  const rotate = useTransform(activeFloat, (v) => (index - v) * 2);
+  const rotate = useTransform(activeFloat, (v) => (index - v) * 1.85);
   const opacity = useTransform(activeFloat, (v) => {
     const dist = Math.abs(index - v);
+    if (dist >= 1.7) return 0;
     return Math.max(0, 1 - dist * 0.62);
   });
+  const visibility = useTransform(activeFloat, (v) =>
+    Math.abs(index - v) >= 1.75 ? 'hidden' : 'visible'
+  );
+  const pointerEvents = useTransform(activeFloat, (v) =>
+    Math.abs(index - v) >= 1.45 ? 'none' : 'auto'
+  );
   const filter = useTransform(activeFloat, (v) => {
     const dist = Math.abs(index - v);
-    if (dist < 0.12) return 'none';
-    const px = Math.min(2.6, ((dist - 0.12) / 0.88) * 2.6);
-    return `blur(${px.toFixed(2)}px)`;
+    if (dist < 0.08 || dist >= 1.7) return 'none';
+    const px = Math.min(2.0, ((dist - 0.08) / 0.92) * 2.0);
+    return `blur(${px.toFixed(1)}px)`;
   });
   const zIndex = useTransform(activeFloat, (v) => {
     const dist = Math.abs(index - v);
@@ -183,20 +213,22 @@ function DiagonalCard({
   // Smoothstep focus curve for continuous chamfer + accent transitions
   const focus = useTransform(activeFloat, (v) => {
     const dist = Math.abs(index - v);
-    const t = Math.max(0, Math.min(1, 1 - dist / 0.75));
+    const t = Math.max(0, Math.min(1, 1 - dist / 0.72));
     return t * t * (3 - 2 * t);
   });
 
   const clipPath = useTransform(focus, (f) => {
+    if (f <= 0.005) return 'none';
     const c = (f * 38).toFixed(1);
     return isOrg
       ? `polygon(${c}px 0, 100% 0, 100% 100%, 0 100%, 0 ${c}px)`
       : `polygon(0 0, 100% 0, 100% calc(100% - ${c}px), calc(100% - ${c}px) 100%, 0 100%)`;
   });
 
-  const topPadLeft = useTransform(focus, (f) => (isOrg ? f * 26 : 0));
-  const accentOpacity = useTransform(focus, [0.35, 1], [0, 1]);
-  const accentScale = useTransform(focus, [0.35, 1], [0.65, 1]);
+  // GPU transform shift (avoids per-frame layout reflow from paddingLeft)
+  const topShiftX = useTransform(focus, (f) => (isOrg ? f * 26 : 0));
+  const accentOpacity = useTransform(focus, [0.32, 1], [0, 1]);
+  const accentScale = useTransform(focus, [0.32, 1], [0.68, 1]);
 
   const stateClass = isActive
     ? isOrg
@@ -207,7 +239,18 @@ function DiagonalCard({
   return (
     <motion.article
       className={`exp-reel-card ${stateClass}`}
-      style={{ x, y, scale, rotate, opacity, filter, zIndex, clipPath }}
+      style={{
+        x,
+        y,
+        scale,
+        rotate,
+        opacity,
+        visibility,
+        pointerEvents,
+        filter,
+        zIndex,
+        clipPath,
+      }}
       onClick={() => {
         if (!isActive) onSelect(index);
       }}
@@ -224,7 +267,7 @@ function DiagonalCard({
     >
       <motion.div
         className="exp-reel-card-top mono"
-        style={{ paddingLeft: topPadLeft }}
+        style={{ x: topShiftX }}
       >
         <span className="exp-reel-card-period">{item.period}</span>
       </motion.div>
@@ -287,13 +330,14 @@ function DesktopExperienceReel({ viewportWidth }) {
     offset: ['start start', 'end end'],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 28,
-    mass: 0.35,
+  const targetFloat = useTransform(scrollYProgress, progressToCardFloat);
+  const activeFloat = useSpring(targetFloat, {
+    stiffness: 140,
+    damping: 20,
+    mass: 0.7,
+    restDelta: 0.001,
+    restSpeed: 0.001,
   });
-
-  const activeFloat = useTransform(smoothProgress, [0, 1], [0, EXPERIENCES.length - 1]);
   const proFill = useTransform(activeFloat, [0, PRO_COUNT - 1], [0, 1]);
   const orgFill = useTransform(activeFloat, [PRO_COUNT, EXPERIENCES.length - 1], [0, 1]);
 
@@ -308,13 +352,25 @@ function DesktopExperienceReel({ viewportWidth }) {
   useHeaderToneSync(sectionRef, activeTrack);
 
   const scrollToIndex = (targetIdx) => {
-    const clamped = Math.max(0, Math.min(EXPERIENCES.length - 1, targetIdx));
+    const maxIdx = EXPERIENCES.length - 1;
+    const clamped = Math.max(0, Math.min(maxIdx, targetIdx));
     const el = sectionRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const sectionTop = rect.top + window.scrollY;
     const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-    const targetScrollY = sectionTop + (clamped / (EXPERIENCES.length - 1)) * scrollable;
+
+    // Target the comfortable midpoint of the entry/exit dwell plateaus for first & last cards
+    let targetProgress;
+    if (clamped === 0) {
+      targetProgress = EDGE_HOLD * 0.45;
+    } else if (clamped === maxIdx) {
+      targetProgress = 1 - EDGE_HOLD * 0.45;
+    } else {
+      targetProgress = EDGE_HOLD + (clamped / maxIdx) * (1 - 2 * EDGE_HOLD);
+    }
+
+    const targetScrollY = sectionTop + targetProgress * scrollable;
     window.scrollTo({ top: targetScrollY, behavior: 'smooth' });
   };
 

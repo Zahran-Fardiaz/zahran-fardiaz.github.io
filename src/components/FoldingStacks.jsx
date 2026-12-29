@@ -259,23 +259,43 @@ function MLCodePreview({ shouldReduceMotion }) {
 
 function StackVisualPlate({ stackId, shouldReduceMotion }) {
   if (stackId === 'engineering') {
-    const qfnOffsets = [-21, -15, -9, -3, 3, 9, 15, 21];
-    const headerYs = [60, 76, 92, 108, 124, 140];
-    const mountHoles = [
-      [29, 27],
-      [291, 27],
-      [29, 173],
-      [291, 173],
+    const gndPoints = [
+      [45, 88],   // DIN2 (pin 10)
+      [22, 146],  // C76 (pin 2)
+      [78, 182],  // C79 (pin 2)
+      [220, 178], // U11 GND (pin 15)
+      [278, 178], // C77 (pin 2)
+      [276, 64],  // J4 pin 3
     ];
-    const vias = [
-      [89, 151],
-      [116, 164],
-      [128, 163],
-      [176, 157],
-      [274, 105],
-      [270, 137],
-      [290, 54],
-      [226, 31],
+    const ncPoints = [
+      [102, 101], // ROUT2 (pin 9)
+      [215, 88],  // DOUT2 (pin 7)
+      [215, 101], // RIN2 (pin 8)
+    ];
+    const leftPins = [
+      { y: 56, name: 'DIN1', num: '11', dir: 'in', accent: true },
+      { y: 70, name: 'ROUT1', num: '12', dir: 'out', accent: false },
+      { y: 88, name: 'DIN2', num: '10', dir: 'in', accent: false },
+      { y: 101, name: 'ROUT2', num: '9', dir: 'out', accent: false },
+      { y: 119, name: 'C1+', num: '1' },
+      { y: 133, name: 'C1-', num: '3' },
+      { y: 148, name: 'V+', num: '2' },
+      { y: 163, name: 'VCC', num: '16', accent: true },
+    ];
+    const rightPins = [
+      { y: 56, name: 'DOUT1', num: '14', dir: 'out', accent: true },
+      { y: 70, name: 'RIN1', num: '13', dir: 'in', accent: false },
+      { y: 88, name: 'DOUT2', num: '7', dir: 'out', accent: false },
+      { y: 101, name: 'RIN2', num: '8', dir: 'in', accent: false },
+      { y: 119, name: 'C2+', num: '4' },
+      { y: 133, name: 'C2-', num: '5' },
+      { y: 148, name: 'V-', num: '6' },
+      { y: 163, name: 'GND', num: '15' },
+    ];
+    const j4Terminals = [
+      { cx: 241, pin: '1', accent: true },
+      { cx: 253, pin: '2', accent: false },
+      { cx: 265, pin: '3', accent: false },
     ];
 
     return (
@@ -287,182 +307,268 @@ function StackVisualPlate({ stackId, shouldReduceMotion }) {
         className="folding-plate-svg"
       >
         <rect width="320" height="200" fill="#0d0e11" />
-        {/* Matte dark PCB substrate */}
+        {/* Matte dark schematic substrate */}
         <rect
-          x="16"
-          y="14"
-          width="288"
-          height="172"
+          x="10"
+          y="8"
+          width="300"
+          height="184"
           rx="8"
           fill="#121418"
           stroke="rgba(245,244,240,0.16)"
           strokeWidth="1.2"
         />
 
-        {/* Subtle ground-plane reference grid */}
-        <path
-          d="M40 34H280M40 166H280"
-          stroke="rgba(245,244,240,0.035)"
-          strokeWidth="1"
-          strokeDasharray="2 6"
-        />
-
-        {/* 45-degree chamfered copper traces (no 90-degree bends) */}
-        <g strokeLinecap="round" strokeLinejoin="round" fill="none">
-          {/* J1 -> U1 left pads */}
-          <path d="M48 60H76L95 79H118" stroke="#E26D5A" strokeWidth="1.8" />
-          <path d="M48 76H78L87 85H118" stroke="#E26D5A" strokeWidth="1.25" />
-          <path d="M48 92H82L87 97H118" stroke="rgba(245,244,240,0.42)" strokeWidth="1.2" />
-          <path d="M48 108H86L91 103H118" stroke="rgba(245,244,240,0.42)" strokeWidth="1.2" />
-          <path d="M48 124H84L93 115H118" stroke="#E26D5A" strokeWidth="1.25" />
-          <path d="M48 140H78L89 151" stroke="rgba(245,244,240,0.34)" strokeWidth="1.2" />
-
-          {/* U1 top/right -> Y1 crystal & C1 */}
-          <path d="M169 64V56L177 48H227L232 53" stroke="#E26D5A" strokeWidth="1.3" />
-          <path d="M190 79H246L262 63V53" stroke="#E26D5A" strokeWidth="1.3" />
-          <path d="M232 53V37L226 31" stroke="rgba(245,244,240,0.36)" strokeWidth="1.15" />
-          <path d="M262 53L267 48H274" stroke="rgba(245,244,240,0.42)" strokeWidth="1.15" />
-          <path d="M284 48L290 54" stroke="rgba(245,244,240,0.34)" strokeWidth="1.15" />
-
-          {/* U1 right pads -> R1 / R2 */}
-          <path d="M190 103H210L220 113H230" stroke="#E26D5A" strokeWidth="1.25" />
-          <path d="M252 113H266L274 105" stroke="rgba(245,244,240,0.38)" strokeWidth="1.2" />
-          <path d="M190 115H204L226 137H230" stroke="rgba(245,244,240,0.42)" strokeWidth="1.2" />
-          <path d="M252 137H270" stroke="rgba(245,244,240,0.38)" strokeWidth="1.2" />
-
-          {/* U1 bottom pads -> C3 & fanout vias */}
-          <path d="M151 136V144L146 149V157" stroke="#E26D5A" strokeWidth="1.3" />
-          <path d="M157 136V144L162 149V157" stroke="rgba(245,244,240,0.4)" strokeWidth="1.2" />
-          <path d="M162 157H176" stroke="rgba(245,244,240,0.34)" strokeWidth="1.2" />
-          <path d="M139 136V152L128 163" stroke="rgba(245,244,240,0.32)" strokeWidth="1.15" />
-          <path d="M133 136V147L116 164" stroke="rgba(245,244,240,0.32)" strokeWidth="1.15" />
+        {/* Subtle reference drafting grid */}
+        <g stroke="rgba(245,244,240,0.032)" strokeWidth="0.8">
+          <path d="M10 56H310M10 101H310M10 148H310" strokeDasharray="2 6" />
+          <path d="M83 8V192M158 8V192M245 8V192" strokeDasharray="2 6" />
         </g>
 
-        {/* Vias (annular copper ring + center drill) */}
-        {vias.map(([cx, cy]) => (
-          <g key={`via-${cx}-${cy}`}>
-            <circle cx={cx} cy={cy} r="3.1" fill="#121418" stroke="rgba(245,244,240,0.52)" strokeWidth="1.2" />
-            <circle cx={cx} cy={cy} r="1.2" fill="#0d0e11" />
-          </g>
-        ))}
+        {/* Static schematic nets */}
+        <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+          {/* Primary TX active path (RS232_TX -> DIN1, DOUT1 -> J4.1) */}
+          <path d="M95 56H116" stroke="rgba(226,109,90,0.72)" strokeWidth="1.35" />
+          <path d="M200 56H241V38" stroke="rgba(226,109,90,0.72)" strokeWidth="1.35" />
 
-        {/* 4 corner mounting holes */}
-        {mountHoles.map(([cx, cy]) => (
-          <g key={`hole-${cx}-${cy}`}>
-            <circle cx={cx} cy={cy} r="6.2" fill="#121418" stroke="rgba(245,244,240,0.38)" strokeWidth="1.4" />
-            <circle cx={cx} cy={cy} r="3.2" fill="#0d0e11" />
-          </g>
-        ))}
+          {/* Primary RX active path (J4.2 -> RIN1, ROUT1 -> RS232_RX) */}
+          <path d="M253 38V70H200" stroke="rgba(245,244,240,0.52)" strokeWidth="1.25" />
+          <path d="M116 70H95" stroke="rgba(245,244,240,0.52)" strokeWidth="1.25" />
 
-        {/* Left 6-pin header J1 (square pin-1 pad) */}
-        <rect
-          x="38"
-          y="50"
-          width="20"
-          height="100"
-          rx="2.5"
-          stroke="rgba(245,244,240,0.28)"
-          strokeWidth="1"
-          fill="rgba(255,255,255,0.015)"
-        />
-        {headerYs.map((cy, idx) =>
-          idx === 0 ? (
-            <g key={`pin-${cy}`}>
-              <rect
-                x="42.5"
-                y={cy - 5.5}
-                width="11"
-                height="11"
-                rx="1.5"
-                fill="rgba(226,109,90,0.26)"
-                stroke="#E26D5A"
-                strokeWidth="1.2"
-              />
-              <circle cx="48" cy={cy} r="2.6" fill="#0d0e11" />
-            </g>
-          ) : (
-            <g key={`pin-${cy}`}>
-              <circle
-                cx="48"
-                cy={cy}
-                r="5.3"
-                fill="#121418"
-                stroke="rgba(245,244,240,0.52)"
-                strokeWidth="1.25"
-              />
-              <circle cx="48" cy={cy} r="2.6" fill="#0d0e11" />
-            </g>
-          )
+          {/* +3V3_DIG rail -> VCC (pin 16) + C79 decoupling */}
+          <path d="M116 163H98V168H56V162" stroke="#E26D5A" strokeWidth="1.25" />
+          <path d="M50 162H62" stroke="#E26D5A" strokeWidth="1.4" />
+          <path d="M78 168V173M78 178V182" stroke="rgba(245,244,240,0.44)" strokeWidth="1.15" />
+
+          {/* DIN2 (pin 10) -> GND */}
+          <path d="M116 88H98V81H45V88" stroke="rgba(245,244,240,0.38)" strokeWidth="1.15" />
+
+          {/* No-connect stubs (pins 9, 7, 8) */}
+          <path d="M116 101H102M200 88H215M200 101H215" stroke="rgba(245,244,240,0.34)" strokeWidth="1.1" />
+
+          {/* Charge-pump cap C71 (C1+ pin 1 <-> C1- pin 3) */}
+          <path d="M116 119H86M80 119H64V133H116" stroke="rgba(245,244,240,0.44)" strokeWidth="1.15" />
+
+          {/* V+ cap C76 (V+ pin 2 -> C76 -> GND) */}
+          <path d="M116 148H38V136M38 130V117H22V146" stroke="rgba(245,244,240,0.44)" strokeWidth="1.15" />
+
+          {/* Charge-pump cap C72 (C2+ pin 4 <-> C2- pin 5) */}
+          <path d="M200 119H242M248 119H278V133H200" stroke="rgba(245,244,240,0.44)" strokeWidth="1.15" />
+
+          {/* V- cap C77 (V- pin 6 -> C77 -> GND) */}
+          <path d="M200 148H242M248 148H278V178" stroke="rgba(245,244,240,0.44)" strokeWidth="1.15" />
+
+          {/* U11 GND (pin 15) & J4 pin 3 -> GND */}
+          <path d="M200 163H220V178" stroke="rgba(245,244,240,0.38)" strokeWidth="1.15" />
+          <path d="M265 38V53H276V64" stroke="rgba(245,244,240,0.38)" strokeWidth="1.15" />
+        </g>
+
+        {/* Animated RS-232 TX & RX signal pulses */}
+        {!shouldReduceMotion && (
+          <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+            {/* TX pulses: RS232_TX -> DIN1 & DOUT1 -> J4.1 */}
+            <path d="M95 56H116" stroke="#E26D5A" strokeWidth="1.8" className="schem-tx-pulse" />
+            <path d="M200 56H241V38" stroke="#E26D5A" strokeWidth="1.8" className="schem-tx-pulse" />
+            {/* RX pulses: J4.2 -> RIN1 & ROUT1 -> RS232_RX */}
+            <path d="M253 38V70H200" stroke="#f5f4f0" strokeWidth="1.5" className="schem-rx-pulse" />
+            <path d="M116 70H95" stroke="#f5f4f0" strokeWidth="1.5" className="schem-rx-pulse" />
+          </g>
         )}
 
-        {/* QFN-32 MCU package U1 */}
-        {qfnOffsets.map((offset) => (
-          <g key={`qfn-${offset}`}>
-            {/* Left */}
-            <rect x="116" y={100 + offset - 1.5} width="6" height="3" rx="0.6" fill="rgba(245,244,240,0.6)" />
-            {/* Right */}
-            <rect x="186" y={100 + offset - 1.5} width="6" height="3" rx="0.6" fill="rgba(245,244,240,0.6)" />
-            {/* Top */}
-            <rect x={154 + offset - 1.5} y="62" width="3" height="6" rx="0.6" fill="rgba(245,244,240,0.6)" />
-            {/* Bottom */}
-            <rect x={154 + offset - 1.5} y="132" width="3" height="6" rx="0.6" fill="rgba(245,244,240,0.6)" />
+        {/* +3V3_DIG junction dot */}
+        <circle cx="78" cy="168" r="1.9" fill="#E26D5A" />
+
+        {/* Capacitors (C71, C72, C77 horizontal; C76, C79 vertical — all 100nF 50V) */}
+        <g stroke="rgba(245,244,240,0.82)" strokeWidth="1.45" strokeLinecap="round">
+          {/* C71 */}
+          <line x1="80" y1="112" x2="80" y2="126" />
+          <line x1="86" y1="112" x2="86" y2="126" />
+          {/* C76 */}
+          <line x1="32" y1="130" x2="44" y2="130" />
+          <line x1="32" y1="136" x2="44" y2="136" />
+          {/* C79 */}
+          <line x1="72" y1="173" x2="84" y2="173" />
+          <line x1="72" y1="178" x2="84" y2="178" />
+          {/* C72 */}
+          <line x1="242" y1="112" x2="242" y2="126" />
+          <line x1="248" y1="112" x2="248" y2="126" />
+          {/* C77 */}
+          <line x1="242" y1="141" x2="242" y2="155" />
+          <line x1="248" y1="141" x2="248" y2="155" />
+        </g>
+
+        {/* GND earth symbols */}
+        {gndPoints.map(([gx, gy]) => (
+          <g
+            key={`gnd-${gx}-${gy}`}
+            stroke="rgba(245,244,240,0.46)"
+            strokeWidth="1.15"
+            strokeLinecap="round"
+          >
+            <line x1={gx - 5.5} y1={gy} x2={gx + 5.5} y2={gy} />
+            <line x1={gx - 3.4} y1={gy + 2.5} x2={gx + 3.4} y2={gy + 2.5} />
+            <line x1={gx - 1.4} y1={gy + 5} x2={gx + 1.4} y2={gy + 5} />
           </g>
         ))}
-        <rect
-          x="122"
-          y="68"
-          width="64"
-          height="64"
-          rx="3"
-          fill="#1b1d22"
-          stroke="rgba(245,244,240,0.42)"
-          strokeWidth="1.2"
-        />
-        <circle cx="131" cy="77" r="2.1" fill="#E26D5A" />
 
-        {/* Crystal oscillator Y1 */}
-        <rect x="229" y="48" width="6" height="10" rx="1" fill="rgba(245,244,240,0.58)" />
-        <rect x="259" y="48" width="6" height="10" rx="1" fill="rgba(245,244,240,0.58)" />
+        {/* No-connect X marks */}
+        {ncPoints.map(([nx, ny]) => (
+          <g
+            key={`nc-${nx}-${ny}`}
+            stroke="rgba(226,109,90,0.68)"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+          >
+            <line x1={nx - 2.6} y1={ny - 2.6} x2={nx + 2.6} y2={ny + 2.6} />
+            <line x1={nx + 2.6} y1={ny - 2.6} x2={nx - 2.6} y2={ny + 2.6} />
+          </g>
+        ))}
+
+        {/* RS232_TX & RS232_RX port chevron flags */}
+        <path
+          d="M39 50.5H90L95 56L90 61.5H39L34 56Z"
+          fill="#1b1d22"
+          stroke="#E26D5A"
+          strokeWidth="1.05"
+        />
+        <path
+          d="M39 64.5H90L95 70L90 75.5H39L34 70Z"
+          fill="#1b1d22"
+          stroke="rgba(245,244,240,0.44)"
+          strokeWidth="1.05"
+        />
+
+        {/* J4 3-pin screw terminal block (691102710003) */}
         <rect
-          x="232"
-          y="44"
-          width="30"
-          height="18"
+          x="231"
+          y="19"
+          width="44"
+          height="19"
           rx="2.5"
           fill="#1b1d22"
-          stroke="rgba(245,244,240,0.42)"
-          strokeWidth="1.1"
+          stroke="rgba(245,244,240,0.48)"
+          strokeWidth="1.15"
         />
+        {j4Terminals.map(({ cx, pin, accent }) => (
+          <g key={`j4-${pin}`}>
+            <circle
+              cx={cx}
+              cy="28.5"
+              r="3.4"
+              fill="#121418"
+              stroke={accent ? '#E26D5A' : 'rgba(245,244,240,0.58)'}
+              strokeWidth="1.1"
+            />
+            <line
+              x1={cx - 2}
+              y1="26.5"
+              x2={cx + 2}
+              y2="30.5"
+              stroke={accent ? '#E26D5A' : 'rgba(245,244,240,0.48)'}
+              strokeWidth="0.9"
+            />
+          </g>
+        ))}
 
-        {/* SMD Cap C1 (beside Y1) */}
-        <rect x="272" y="44" width="4" height="8" rx="0.8" fill="rgba(245,244,240,0.58)" />
-        <rect x="282" y="44" width="4" height="8" rx="0.8" fill="rgba(245,244,240,0.58)" />
-        <rect x="276" y="44.8" width="6" height="6.4" rx="0.6" fill="#2a2826" stroke="rgba(245,244,240,0.28)" strokeWidth="0.8" />
+        {/* U11 MAX3232EIDR IC package */}
+        <rect
+          x="116"
+          y="42"
+          width="84"
+          height="130"
+          rx="3"
+          fill="#1b1d22"
+          stroke="rgba(245,244,240,0.46)"
+          strokeWidth="1.2"
+        />
+        {/* Pin-1 orientation marker */}
+        <circle cx="123" cy="48" r="1.7" fill="#E26D5A" />
 
-        {/* SMD Resistor R1 */}
-        <rect x="228" y="109" width="4.5" height="8" rx="0.8" fill="rgba(245,244,240,0.58)" />
-        <rect x="249.5" y="109" width="4.5" height="8" rx="0.8" fill="rgba(245,244,240,0.58)" />
-        <rect x="232.5" y="109.6" width="17" height="6.8" rx="0.6" fill="#1b1d22" stroke="rgba(226,109,90,0.42)" strokeWidth="0.9" />
+        {/* Subtle directional pin chevrons on U11 */}
+        {leftPins.map((p) =>
+          p.dir ? (
+            <polygon
+              key={`ldir-${p.num}`}
+              points={
+                p.dir === 'in'
+                  ? `112,${p.y - 2} 116,${p.y} 112,${p.y + 2}`
+                  : `116,${p.y - 2} 112,${p.y} 116,${p.y + 2}`
+              }
+              fill={p.accent ? '#E26D5A' : 'rgba(245,244,240,0.55)'}
+            />
+          ) : null
+        )}
+        {rightPins.map((p) =>
+          p.dir ? (
+            <polygon
+              key={`rdir-${p.num}`}
+              points={
+                p.dir === 'out'
+                  ? `200,${p.y - 2} 204,${p.y} 200,${p.y + 2}`
+                  : `204,${p.y - 2} 200,${p.y} 204,${p.y + 2}`
+              }
+              fill={p.accent ? '#E26D5A' : 'rgba(245,244,240,0.55)'}
+            />
+          ) : null
+        )}
 
-        {/* SMD Resistor R2 */}
-        <rect x="228" y="133" width="4.5" height="8" rx="0.8" fill="rgba(245,244,240,0.58)" />
-        <rect x="249.5" y="133" width="4.5" height="8" rx="0.8" fill="rgba(245,244,240,0.58)" />
-        <rect x="232.5" y="133.6" width="17" height="6.8" rx="0.6" fill="#1b1d22" stroke="rgba(245,244,240,0.32)" strokeWidth="0.9" />
+        {/* Crisp monospace schematic labels */}
+        <g fontFamily="JetBrains Mono, monospace">
+          {/* Port labels */}
+          <text x="64.5" y="58.1" textAnchor="middle" fontSize="6" fill="#E26D5A" fontWeight="600">
+            RS232_TX
+          </text>
+          <text x="64.5" y="72.1" textAnchor="middle" fontSize="6" fill="rgba(245,244,240,0.88)" fontWeight="600">
+            RS232_RX
+          </text>
+          <text x="56" y="158.5" textAnchor="middle" fontSize="5.8" fill="#E26D5A" fontWeight="600">
+            +3V3
+          </text>
 
-        {/* Decoupling Cap C3 */}
-        <rect x="144" y="153" width="4" height="8" rx="0.8" fill="rgba(245,244,240,0.58)" />
-        <rect x="160" y="153" width="4" height="8" rx="0.8" fill="rgba(245,244,240,0.58)" />
-        <rect x="148" y="153.8" width="12" height="6.4" rx="0.6" fill="#2a2826" stroke="rgba(245,244,240,0.28)" strokeWidth="0.8" />
+          {/* IC & connector designators */}
+          <text x="116" y="37" fontSize="7.4" fill="rgba(245,244,240,0.82)" fontWeight="600">
+            U11
+          </text>
+          <text x="158" y="183" textAnchor="middle" fontSize="7" fill="rgba(245,244,240,0.68)" fontWeight="500">
+            MAX3232EIDR
+          </text>
+          <text x="231" y="15.5" fontSize="7.4" fill="rgba(245,244,240,0.82)" fontWeight="600">
+            J4
+          </text>
 
-        {/* Minimal silkscreen reference designators */}
-        <g fill="rgba(245,244,240,0.58)" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
-          <text x="48" y="45" textAnchor="middle">J1</text>
-          <text x="154" y="103" textAnchor="middle" fill="rgba(245,244,240,0.72)">U1</text>
-          <text x="247" y="56" textAnchor="middle">Y1</text>
-          <text x="279" y="39" textAnchor="middle" fontSize="7.5">C1</text>
-          <text x="241" y="104" textAnchor="middle" fontSize="7.5">R1</text>
-          <text x="241" y="128" textAnchor="middle" fontSize="7.5">R2</text>
-          <text x="154" y="170" textAnchor="middle" fontSize="7.5">C3</text>
+          {/* Capacitor designators */}
+          <g fill="rgba(245,244,240,0.62)" fontSize="6.2">
+            <text x="83" y="108.5" textAnchor="middle">C71</text>
+            <text x="47" y="135.2">C76</text>
+            <text x="87" y="177.5">C79</text>
+            <text x="245" y="108.5" textAnchor="middle">C72</text>
+            <text x="245" y="164" textAnchor="middle">C77</text>
+          </g>
+
+          {/* Pin names inside U11 */}
+          {leftPins.map((p) => (
+            <text
+              key={`lp-${p.num}`}
+              x="121"
+              y={p.y + 2.1}
+              fontSize="6"
+              fill={p.accent ? '#E26D5A' : 'rgba(245,244,240,0.72)'}
+            >
+              {p.name}
+            </text>
+          ))}
+          {rightPins.map((p) => (
+            <text
+              key={`rp-${p.num}`}
+              x="195"
+              y={p.y + 2.1}
+              textAnchor="end"
+              fontSize="6"
+              fill={p.accent ? '#E26D5A' : 'rgba(245,244,240,0.72)'}
+            >
+              {p.name}
+            </text>
+          ))}
         </g>
       </svg>
     );

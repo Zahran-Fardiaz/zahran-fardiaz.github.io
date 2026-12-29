@@ -517,13 +517,22 @@ button {
 }
 
 /* Nested Work Disciplines Accordion */
+.morph-sublist-wrap {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.morph-sublist-pad {
+  padding: 2px 0 8px 3px;
+}
+
 .morph-sublist {
   list-style: none;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin: 2px 0 8px 3px;
+  margin: 0;
   padding: 2px 0 2px 14px;
   border-left: 1.5px solid rgba(226, 109, 90, 0.55);
 }
@@ -937,9 +946,28 @@ button {
   animation: iot-dash 2.8s linear infinite;
 }
 
+.schem-tx-pulse {
+  stroke-dasharray: 5 15;
+  animation: schem-dash 1.9s linear infinite;
+}
+
+.schem-rx-pulse {
+  stroke-dasharray: 4 16;
+  animation: schem-dash 2.4s linear infinite;
+}
+
 @keyframes iot-dash {
   from {
     stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes schem-dash {
+  from {
+    stroke-dashoffset: 40;
   }
   to {
     stroke-dashoffset: 0;
@@ -1457,7 +1485,7 @@ button {
 .exp-reel-section {
   position: relative;
   z-index: 2;
-  height: calc(100svh + 360svh);
+  height: calc(100svh + 480svh);
   background-color: #141416;
   border-top: 1px solid var(--border-light);
   transition: background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1668,11 +1696,13 @@ button {
   gap: 20px;
   user-select: none;
   outline: none;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  contain: layout style;
   transition:
-    background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .exp-reel-card--inactive {
@@ -2148,7 +2178,9 @@ button {
   .status-beacon-ring,
   .scroll-cue-runner,
   .iot-flow-dash,
-  .iot-flow-dash--reverse {
+  .iot-flow-dash--reverse,
+  .schem-tx-pulse,
+  .schem-rx-pulse {
     animation: none;
   }
 
