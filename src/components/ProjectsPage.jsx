@@ -102,10 +102,21 @@ export default function ProjectsPage({ discipline = 'engineering', onNavigate, o
                     >
                       {/* Inline mobile visual (hidden on desktop where sticky linked preview owns it) */}
                       <div className="proj-row-mobile-visual">
-                        <EngineeringProjectVisual
-                          visualType={project.visualType}
-                          shouldReduceMotion={Boolean(shouldReduceMotion)}
-                        />
+                        {project.thumbnail ? (
+                          <div className="proj-thumb-bezel">
+                            <img
+                              src={project.thumbnail}
+                              alt={project.thumbnailAlt || project.title}
+                              className="proj-thumb-img"
+                              loading="lazy"
+                            />
+                          </div>
+                        ) : (
+                          <EngineeringProjectVisual
+                            visualType={project.visualType}
+                            shouldReduceMotion={Boolean(shouldReduceMotion)}
+                          />
+                        )}
                       </div>
 
                       <div className="proj-row-head">
@@ -172,11 +183,21 @@ export default function ProjectsPage({ discipline = 'engineering', onNavigate, o
                       exit={{ opacity: 0, scale: 1.02 }}
                       transition={{ duration: 0.34, ease: EASE_OUT_EXPO }}
                     >
-                      <EngineeringProjectVisual
-                        visualType={activeProject.visualType}
-                        shouldReduceMotion={Boolean(shouldReduceMotion)}
-                        className="proj-preview-svg"
-                      />
+                      {activeProject.thumbnail ? (
+                        <div className="proj-thumb-bezel">
+                          <img
+                            src={activeProject.thumbnail}
+                            alt={activeProject.thumbnailAlt || activeProject.title}
+                            className="proj-thumb-img"
+                          />
+                        </div>
+                      ) : (
+                        <EngineeringProjectVisual
+                          visualType={activeProject.visualType}
+                          shouldReduceMotion={Boolean(shouldReduceMotion)}
+                          className="proj-preview-svg"
+                        />
+                      )}
                     </motion.div>
                   </AnimatePresence>
 

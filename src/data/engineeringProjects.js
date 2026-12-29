@@ -1,3 +1,5 @@
+import ruralLinkThumb from '../../imgs/FireShot Capture 097 - RuralLink_ Adaptive Uplink Coverage Simulator (700 _ 900 _ 1800 MHz)_ - rural-uplink.vercel.app.png';
+
 export const DISCIPLINES = [
   {
     id: 'engineering',
@@ -36,44 +38,58 @@ export const ENGINEERING_PROJECTS = [
     year: '2026',
     status: 'Shipped',
     role: 'Wireless Systems & Simulation Engineer',
-    context: 'Rural & 3T Cellular Uplink Modeling',
+    context: 'Dept. of Electrical Engineering Unpad · 700 / 900 / 1800 MHz',
+    githubUrl: 'https://github.com/Legorvey/rural-link',
+    liveUrl: 'https://rural-uplink.vercel.app',
+    thumbnail: ruralLinkThumb,
+    thumbnailAlt:
+      'RuralLink Adaptive Uplink Coverage Simulator dashboard showing 700/900/1800 MHz SNR plots, 16-QAM constellation diagrams, and 2D zone coverage maps',
     tagline:
-      'Monte Carlo UE–BTS uplink simulation engine at 900/1800 MHz cutting 2 km NLOS outage probability from 38.9% down to 5.7%.',
+      'Monte Carlo UE–BTS uplink simulation engine & zero-backend web simulator across 700, 900, and 1800 MHz—cutting 2 km NLOS outage probability from 38.9% down to 5.7%.',
     thesis:
-      'Rural and 3T cellular networks fail first on the uplink—where limited handset power meets severe NLOS shadowing and Rayleigh fading. RuralLink models five modulation and Resource Block adaptation strategies to quantify how dynamic link allocation rescues edge-of-cell reliability without extra spectrum.',
-    telemetryTag: '900/1800 MHz · 38.9% → 5.7% Outage',
-    tags: ['Python 3.12', 'Monte Carlo', '900/1800 MHz', 'Rayleigh Fading', 'pytest', 'Vercel'],
+      'Rural and 3T cellular networks fail first on the uplink—where limited 23 dBm handset power meets severe NLOS shadowing and Rayleigh fading. RuralLink models five modulation and Resource Block adaptation strategies across 700, 900, and 1800 MHz to prove how joint link adaptation rescues edge-of-cell reliability without extra spectrum.',
+    telemetryTag: '700/900/1800 MHz · 38.9% → 5.7% Outage',
+    tags: [
+      'Python 3.12',
+      'Monte Carlo',
+      '700/900/1800 MHz',
+      'Rayleigh Fading',
+      'pytest',
+      'Vercel',
+    ],
     visualType: 'rurallink',
     metrics: [
       { value: '5.7%', label: '900 MHz 2 km NLOS Outage', note: 'Down from 38.9% baseline' },
       { value: '12.0%', label: '1800 MHz 2 km NLOS Outage', note: 'Down from 57.8% baseline' },
-      { value: '5', label: 'Adaptation Strategies', note: 'Modulation & RB allocation' },
+      { value: '5', label: 'Adaptation Strategies', note: 'S0–S3 Modulation & RB policies' },
     ],
     specs: [
-      { label: 'Frequency Bands', value: '900 MHz & 1800 MHz Uplink' },
-      { label: 'Channel Models', value: 'LOS / NLOS Path Loss + Rayleigh Fading' },
-      { label: 'Core Engine', value: 'Python 3.12, Monte Carlo, pytest' },
-      { label: 'Dashboard', value: 'Static HTML/CSS/JS on Vercel (Zero Backend)' },
+      { label: 'Frequency Bands', value: '700 MHz, 900 MHz & 1800 MHz Uplink' },
+      { label: 'Propagation Model', value: 'Close-In (CI) Rural LOS/NLOS (Park 2023) + Rayleigh' },
+      { label: 'Resource Allocation', value: '1 to 25 RB (up to 4.50 MHz) · BPSK to 64-QAM' },
+      { label: 'Core Engine', value: 'Python 3.12, Monte Carlo Simulation, pytest' },
+      { label: 'Web Simulator', value: 'Static HTML/CSS/JS on Vercel · CSV & PNG Export' },
     ],
     sections: [
       {
         heading: 'Channel Modeling & Monte Carlo Engine',
         paragraphs: [
-          'Built a reproducible Python 3.12 simulation engine with pytest verification to evaluate UE-to-BTS uplink budgets across rural and 3T terrain profiles. Each run sweeps radial distance under both Line-of-Sight (LOS) and Non-Line-of-Sight (NLOS) propagation losses layered with stochastic Rayleigh fast fading.',
-          'Rather than relying on static link-margin spreadsheets, Monte Carlo trials capture tail outage distributions at cell boundaries (out to 2 km+), exposing where fixed modulation schemes collapse under shadowing.',
+          'Built a reproducible Python 3.12 simulation engine verified with pytest to evaluate UE-to-BTS uplink budgets across rural and 3T terrain profiles at 700, 900, and 1800 MHz. Each run models Close-In (CI) Rural LOS/NLOS path loss (n = 2.56, σ = 11.40 dB) with configurable shadow-fading margins (Median 0 dB vs. 95% margin) and stochastic Rayleigh fading.',
+          'Rather than relying on static link-margin spreadsheets, Monte Carlo sweeps capture tail outage distributions out to 12 km cell radii, exposing exactly where fixed modulation schemes collapse under rural shadowing.',
         ],
       },
       {
-        heading: 'Modulation & Resource Block Adaptation',
+        heading: 'Joint Modulation & Resource Block Adaptation (S0–S3)',
         paragraphs: [
-          'Implemented and benchmarked five adaptive modulation and Resource Block (RB) allocation policies—concentrating transmit power density into narrower RB footprints and stepping down modulation order when instantaneous SNR drops.',
-          'Across 2 km NLOS trials, adaptive allocation drove uplink outage probability down from 38.9% to 5.7% at 900 MHz and from 57.8% to 12.0% at 1800 MHz, demonstrating tangible coverage extension on existing rural tower spacing.',
+          'Implemented and benchmarked five adaptive modulation and Resource Block (1–25 RB) allocation strategies—concentrating 23 dBm UE transmit power into narrower active bandwidths and stepping modulation cleanly from 64-QAM down through 16-QAM, QPSK, and BPSK as instantaneous SNR drops.',
+          'Across 2 km NLOS trials, joint adaptation drove uplink outage probability down from 38.9% to 5.7% at 900 MHz and from 57.8% to 12.0% at 1800 MHz, demonstrating measurable rural coverage extension without additional tower hardware.',
         ],
       },
       {
-        heading: 'Zero-Backend Interactive Visualization',
+        heading: 'Zero-Backend Interactive Web Simulator',
         paragraphs: [
-          'Paired the Python engine with a lightweight static web dashboard deployed on Vercel. Engineers can inspect SNR-versus-distance curves, live I/Q constellation scatter plots, and 2D spatial coverage heatmaps, then export publication-ready CSV datasets and PNG figures directly in the browser.',
+          'Shipped a zero-backend interactive simulator deployed on Vercel (rural-uplink.vercel.app) with real-time carrier, RB count, UE power, and distance controls alongside a 127-entry equations & methodology reference.',
+          'Engineers can compare 700 / 900 / 1800 MHz SNR-versus-distance curves, live I/Q constellation scatter plots, and 2D 12 km zone coverage maps side by side—then export CSV tables and high-resolution PNG figures directly in the browser.',
         ],
       },
     ],

@@ -2591,6 +2591,32 @@ button {
   transition: transform 0.55s var(--ease-out-expo), filter 0.38s ease;
 }
 
+.proj-thumb-bezel {
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  background: radial-gradient(circle at 50% 0%, #1c1e26 0%, #0d0e11 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.proj-thumb-img {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.8);
+  display: block;
+  transition: transform 0.55s var(--ease-out-expo);
+}
+
+.proj-preview-canvas-link:hover .proj-thumb-img {
+  transform: scale(1.025);
+}
+
 .proj-preview-canvas-link:hover .proj-preview-svg {
   transform: scale(1.025);
 }
@@ -2831,6 +2857,28 @@ button {
   max-width: 64ch;
 }
 
+.detail-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.detail-cta-primary {
+  background-color: var(--accent-primary);
+  color: #141416;
+}
+
+.detail-cta-primary:hover {
+  background-color: #ec7d6b;
+  color: #141416;
+}
+
+.detail-cta-secondary {
+  border-color: var(--border-hover);
+}
+
 /* Edge-to-Edge Interactive Technical Stage */
 .detail-stage-band {
   max-width: 1400px;
@@ -2921,6 +2969,28 @@ button {
   align-items: center;
   justify-content: center;
   padding: clamp(8px, 2vw, 24px);
+}
+
+.detail-stage-canvas--media {
+  max-height: none;
+  aspect-ratio: auto;
+  padding: clamp(12px, 2.2vw, 26px);
+  background: radial-gradient(circle at 50% 0%, #191b22 0%, #0d0e11 100%);
+}
+
+.detail-stage-figure {
+  width: 100%;
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 54px -22px rgba(0, 0, 0, 0.85);
+}
+
+.detail-stage-img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .detail-stage-svg {

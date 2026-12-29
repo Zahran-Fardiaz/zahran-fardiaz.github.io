@@ -6,12 +6,13 @@ import {
   useSpring,
   useReducedMotion,
 } from 'framer-motion';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Code2 } from 'lucide-react';
 import { ENGINEERING_PROJECTS, getEngineeringProject } from '../data/engineeringProjects';
 import { EngineeringProjectVisual } from './EngineeringVisuals';
 
 const VISUAL_MODES = {
   rurallink: [
+    { id: 'preview', label: 'Live Dashboard' },
     { id: '900', label: '900 MHz NLOS' },
     { id: '1800', label: '1800 MHz NLOS' },
   ],
@@ -129,6 +130,34 @@ export default function ProjectDetailPage({ slug, onNavigate }) {
           </div>
 
           <p className="detail-tagline">{project.tagline}</p>
+
+          {(project.liveUrl || project.githubUrl) && (
+            <div className="detail-hero-actions">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary detail-cta-primary"
+                >
+                  <span>Launch Live Simulator</span>
+                  <ArrowUpRight size={15} className="btn-arrow" aria-hidden="true" />
+                </a>
+              )}
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-ghost detail-cta-secondary"
+                >
+                  <Code2 size={15} aria-hidden="true" />
+                  <span>View on GitHub</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          )}
         </header>
       </div>
 
@@ -180,13 +209,27 @@ export default function ProjectDetailPage({ slug, onNavigate }) {
             )}
           </div>
 
-          <div className="detail-stage-canvas">
-            <EngineeringProjectVisual
-              visualType={project.visualType}
-              mode={visualMode}
-              shouldReduceMotion={Boolean(shouldReduceMotion)}
-              className="detail-stage-svg"
-            />
+          <div
+            className={`detail-stage-canvas ${
+              visualMode === 'preview' && project.thumbnail ? 'detail-stage-canvas--media' : ''
+            }`}
+          >
+            {visualMode === 'preview' && project.thumbnail ? (
+              <figure className="detail-stage-figure">
+                <img
+                  src={project.thumbnail}
+                  alt={project.thumbnailAlt || project.title}
+                  className="detail-stage-img"
+                />
+              </figure>
+            ) : (
+              <EngineeringProjectVisual
+                visualType={project.visualType}
+                mode={visualMode}
+                shouldReduceMotion={Boolean(shouldReduceMotion)}
+                className="detail-stage-svg"
+              />
+            )}
           </div>
         </motion.div>
       </section>
